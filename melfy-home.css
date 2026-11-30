@@ -77,8 +77,8 @@ body{background:#fff}
 .poster-upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 #posterEditor input[type=range]{flex:1}#posterSave{background:#66e6b5!important}
 .home .feature-grid #openLibrary{min-height:max(37px,9.2cqw);padding:4px}
-.home .stats #openSentences,.home .stats .practice-feature{box-shadow:none;-webkit-tap-highlight-color:transparent}
-.home .stats #openSentences.is-pressed,.home .stats .practice-feature.is-pressed{box-shadow:inset 0 4px 4.1px -3px rgb(0 0 0 / 25%)}
+.home .stats > button.stat,.home .stats .practice-feature{box-shadow:none;-webkit-tap-highlight-color:transparent}
+.home .stats > button.stat.is-pressed,.home .stats .practice-feature.is-pressed{box-shadow:inset 0 4px 4.1px -3px rgb(0 0 0 / 25%)}
 #openProfile,.member-avatar{background:#d9d9d9 url('./melfy-star-180.png') center/cover}
 #openProfile{width:max(38px,9.45cqw);height:max(36px,8.96cqw);border-radius:3.23cqw}
 .member-panel{width:min(402px,94vw);max-height:88dvh;overflow:auto;padding:22px;border:0;border-radius:23px;background:#fffcf8;color:#18171a}
