@@ -23,6 +23,17 @@ function mergeShiciRows(base, local, remote, field) {
   return Array.from(result.values());
 }
 
+// Only a confirmed delete in the library UI may remove a row from the server.
+function recordShiciDeletion(kind,id){
+  const uid=localStorage.getItem('shici.cloud.owner');
+  if(uid)localStorage.setItem('shici.cloud.deleted.'+uid+'.'+kind+'.'+id,'1');
+}
+function syncShiciRows(uid,kind,base,local,remote,field){
+  const present=new Set(local.map(row=>row.id));
+  const allowed=base.filter(row=>present.has(row.id)||localStorage.getItem('shici.cloud.deleted.'+uid+'.'+kind+'.'+row.id));
+  return mergeShiciRows(allowed,local,remote,field);
+}
+
 function startShiciCloud({read, apply}) {
   const callback = new URLSearchParams(location.hash.slice(1));
   let recovering = callback.get('type') === 'recovery';
@@ -34,7 +45,7 @@ function startShiciCloud({read, apply}) {
   }
   const client = window.supabase.createClient('https://jyqvqrvmniuhbupeyati.supabase.co','sb_publishable_uicWI8gT1qfXn010wh8XOA__9zq1jqK');
   const el = id => document.getElementById(id);
-  const status = message => { el('cloudStatus').textContent = message; };
+  const status = message => { el('cloudStatus').textContent = message;el('homeCloudStatus').textContent=message; };
   for(const toggle of document.querySelectorAll('[data-password]')){
     const input=el(toggle.dataset.password);
     const setVisible=visible=>{
@@ -47,6 +58,15 @@ function startShiciCloud({read, apply}) {
   }
   const binding = 'shici.cloud.owner';
   let account = null, busy = false, pending = false, timer;
+  window.shiciRecoveryCopy=()=>{
+    if(!account || localStorage.getItem(binding)!==account.id)return {};
+    const result={words:[],sentences:[]};
+    for(const prefix of ['shici.cloud.base.','shici.cloud.recovery.']){
+      const copy=JSON.parse(localStorage.getItem(prefix+account.id)||'{}');
+      for(const kind of ['words','sentences'])result[kind].push(...(copy[kind]||[]));
+    }
+    return result;
+  };
   function controls(){
     el('cloudAuth').hidden = !!account;
     el('cloudAccount').hidden = !account || recovering;
@@ -73,7 +93,7 @@ function startShiciCloud({read, apply}) {
         if(error)throw error;
         if(account?.id!==uid)return;
         const local=read();
-        const next={words:mergeShiciRows(base.words,local.words,remote?.words||[],'word'),sentences:mergeShiciRows(base.sentences,local.sentences,remote?.sentences||[],'english')};
+        const next={words:syncShiciRows(uid,'words',base.words,local.words,remote?.words||[],'word'),sentences:syncShiciRows(uid,'sentences',base.sentences,local.sentences,remote?.sentences||[],'english')};
         let time=remote?.updated_at;
         if(!remote || JSON.stringify(next)!==JSON.stringify({words:remote.words,sentences:remote.sentences})){
           time=new Date().toISOString();
@@ -88,10 +108,26 @@ function startShiciCloud({read, apply}) {
         if(account?.id!==uid)return;
         const latest=read();
         const final={words:mergeShiciRows(local.words,latest.words,next.words,'word'),sentences:mergeShiciRows(local.sentences,latest.sentences,next.sentences,'english')};
+        const archiveKey='shici.cloud.recovery.'+uid;
+        const archive=JSON.parse(localStorage.getItem(archiveKey)||'{"words":[],"sentences":[]}');
+        let archiveChanged=false;
+        for(const kind of ['words','sentences']){
+          const kept=new Set(final[kind].map(row=>row.id));
+          const history=new Map(archive[kind].map(row=>[row.id,row]));
+          for(const row of [...base[kind],...latest[kind]]){
+            if(!kept.has(row.id)){history.set(row.id,row);archiveChanged=true}
+          }
+          archive[kind]=[...history.values()];
+        }
+        if(archiveChanged)localStorage.setItem(archiveKey,JSON.stringify(archive));
         if(JSON.stringify(latest)!==JSON.stringify(final))apply(final);
         localStorage.setItem(key,JSON.stringify(next));
         pending=JSON.stringify(final)!==JSON.stringify(next);
-        status('已同步 · '+new Date(time).toLocaleString('zh-CN'));return;
+        for(const kind of ['words','sentences']){
+          const sent=new Set(local[kind].map(row=>row.id));
+          for(const row of base[kind])if(!sent.has(row.id))localStorage.removeItem('shici.cloud.deleted.'+uid+'.'+kind+'.'+row.id);
+        }
+        status('已同步 · 云端 '+next.words.length+' 个词、'+next.sentences.length+' 个句子 · '+new Date(time).toLocaleString('zh-CN'));return;
       }
       throw Error('云端词库正在更新，请重试');
     }catch{status('待同步 · 请检查网络，点「立即同步」重试')}
