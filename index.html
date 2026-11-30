@@ -74,7 +74,7 @@
     .cloud-password{position:relative;display:block}.cloud-password input{width:100%;padding-right:52px}.cloud-eye{position:absolute;inset:0 4px 0 auto;display:grid;place-items:center;width:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}.cloud-eye svg{width:22px;height:22px}.cloud-eye[aria-pressed="false"] .eye-slash{display:none}
   </style>
 <link rel="stylesheet" href="./visual36.css">
-<link rel="stylesheet" href="./melfy-home.css?v=44">
+<link rel="stylesheet" href="./melfy-home.css?v=45">
 </head>
 <body>
   <main class="shell">
@@ -309,6 +309,21 @@
     $('#homeMenu').onclick=()=>$('#practicePanel').showModal();
     $('#menuStart').onclick=()=>{$('#practicePanel').close();$('#startReview').click()};
     document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+    for(const card of document.querySelectorAll('.stats #openSentences,.stats .practice-feature')){
+      let press=null;
+      const release=()=>{press=null;card.classList.remove('is-pressed')};
+      card.addEventListener('pointerdown',e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        press={id:e.pointerId,x:e.clientX,y:e.clientY};card.classList.add('is-pressed');
+      });
+      card.addEventListener('pointermove',e=>{
+        if(press?.id===e.pointerId && Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)release();
+      });
+      for(const event of ['pointerleave','pointercancel','pointerup','lostpointercapture','click','focusout'])card.addEventListener(event,release);
+      card.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')card.classList.add('is-pressed')});
+      card.addEventListener('keyup',release);
+      window.addEventListener('blur',release);
+    }
     function streak(){return meta.streak||0}
     function render(){const due=dueWords();$('#dueCount').textContent=due.length;$('#totalCount').textContent=words.length;
       const now=Date.now(),today=dayStart(now),month=new Date(today);month.setDate(1);
