@@ -90,10 +90,23 @@
     #posterEditor > form, .install-panel > header {
       position: sticky;
       top: 0;
-      z-index: 8;
+      z-index: 16;
       flex-shrink: 0;
-      background-color: inherit;
+      background-color: var(--header-paper, var(--paper, #fff));
       padding-block: 4px;
+    }
+    #collectionOverlay, .flash-sheet, .review-sheet { --header-paper: #faf6ed; }
+    .member-panel { --header-paper: #fffcf8; }
+    #posterEditor { --header-paper: #fff; }
+    /* Cover the scroll container's padding as well as the header content box. */
+    :is(.overlay > section > .sheet-head, .member-panel > header,
+        #posterEditor > form, .install-panel > header)::before {
+      content: "";
+      position: absolute;
+      inset: -40px -40px 0;
+      z-index: -1;
+      background: inherit;
+      pointer-events: none;
     }
     .install-panel > header { display:flex; justify-content:flex-end; }
     .sheet-head > .close, .member-panel header [data-dismiss], #posterEditor form button,
