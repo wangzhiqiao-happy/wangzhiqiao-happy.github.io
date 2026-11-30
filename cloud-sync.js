@@ -45,7 +45,7 @@ function startShiciCloud({read, apply}) {
   }
   const client = window.supabase.createClient('https://jyqvqrvmniuhbupeyati.supabase.co','sb_publishable_uicWI8gT1qfXn010wh8XOA__9zq1jqK');
   const el = id => document.getElementById(id);
-  const status = message => { el('cloudStatus').textContent = message;el('homeCloudStatus').textContent=message; };
+  const status = message => { el('cloudStatus').textContent = message; };
   for(const toggle of document.querySelectorAll('[data-password]')){
     const input=el(toggle.dataset.password);
     const setVisible=visible=>{

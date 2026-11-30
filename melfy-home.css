@@ -91,3 +91,8 @@ body{background:#fff}
 .member-check,.member-link{width:100%;border:0;border-radius:12px;padding:13px;margin-top:8px;font:650 16px system-ui;color:#18171a;background:#fda2d0}.member-check:disabled{background:#ecebe7}.member-link{background:white;border:1px solid #ded9dc}
 .member-panel #editPoster{width:100%;height:auto;border-radius:12px;background:white}.member-panel .settings-row{margin-top:10px}
 #memberStatus:empty{display:none}.member-panel summary{cursor:pointer;padding:12px 0}
+
+.practice-feature.custom-bg:not(.has-bg-image)::before{content:none}
+#bgPreview.custom-bg:not(.has-bg-image){color:#161318}
+.home .practice-start{-webkit-tap-highlight-color:transparent}
+.home .practice-start:focus-visible{outline:2px solid currentColor;outline-offset:2px}

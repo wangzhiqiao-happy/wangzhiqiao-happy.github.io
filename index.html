@@ -74,7 +74,7 @@
     .cloud-password{position:relative;display:block}.cloud-password input{width:100%;padding-right:52px}.cloud-eye{position:absolute;inset:0 4px 0 auto;display:grid;place-items:center;width:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}.cloud-eye svg{width:22px;height:22px}.cloud-eye[aria-pressed="false"] .eye-slash{display:none}
   </style>
 <link rel="stylesheet" href="./visual36.css">
-<link rel="stylesheet" href="./melfy-home.css?v=43">
+<link rel="stylesheet" href="./melfy-home.css?v=44">
 </head>
 <body>
   <main class="shell">
@@ -89,7 +89,6 @@
 
         <button id="openAdd" aria-label="开启拾词，添加新词"><span>Add<br>New Word</span><span aria-hidden="true">+</span></button>
       </header>
-      <button id="homeCloud" class="btn ghost" type="button" style="order:3;margin:0 var(--gutter) 14px;text-align:left">账号登录 · 云同步与词库备份<small id="homeCloudStatus" style="display:block;font-weight:400"></small></button>
       <section id="libraryNotice" class="capture-block" hidden><b>检查本机词库</b><span id="libraryNoticeText"></span><button type="button" class="btn" id="homeStarter">补回基础 12 词</button><button type="button" class="btn ghost" id="inspectLibrary">查看词库备份</button></section>
 
       <div class="feature-grid"><button class="feature-card" id="openFlash" type="button"><img class="entry-art" src="./sentence-reader.jpg" alt=""><b>翻卡记词</b><small>翻卡复习</small></button><button class="feature-card" id="openTalk" type="button"><img class="entry-art" src="./dialogue-listener.jpg" alt=""><b>情景对话</b><small>开口说英语</small></button><button class="feature-card" id="openLibrary" type="button"><img class="entry-art" src="./library-tablet-star.jpg" alt=""><b>我的词库</b><small>整理和选择要练的词</small></button></div>
@@ -117,7 +116,7 @@
   <h3>设置</h3><button id="openSettings" class="member-link">私人云同步与词库备份 <span>↗</span></button>
   <button id="editPoster" class="member-link">首页背景图 <span>↗</span></button><div id="profileTheme"></div><details id="profilePracticeBg"><summary>趣味练习背景</summary></details></dialog>
   <dialog id="practicePanel" class="member-panel"><header><h2>练习设置</h2><button aria-label="关闭" data-dismiss>×</button></header><div id="practiceControls"></div><button id="menuStart" class="member-check">开始趣味练习 →</button></dialog>
-  <div class="overlay" id="settingsOverlay"><section class="sheet"><div class="sheet-head"><h2>账号与备份</h2><button class="close" data-close="settingsOverlay">✕</button></div><section class="settings-row deck-backup"><b>私人云同步</b><p id="cloudStatus" role="status">正在准备登录…</p><form class="edit-fields" id="cloudAuth"><label>邮箱<input type="email" required autocomplete="email" id="cloudEmail"></label><label>密码<span class="cloud-password"><input type="password" required minlength="6" autocomplete="current-password" id="cloudPass"><button type="button" class="cloud-eye" data-password="cloudPass" aria-controls="cloudPass" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="m4 4 16 16"/></svg></button></span></label><button class="btn" type="submit">登录拾词</button><button class="btn ghost" type="submit" id="cloudRegister">首次使用：注册拾词账号</button></form><button id="cloudForgot" type="button" class="btn ghost">忘记密码</button><small id="cloudResetStatus" role="status" aria-live="polite"></small><form id="cloudRecovery" class="edit-fields" hidden><label>设置新的拾词密码<span class="cloud-password"><input id="cloudNewPass" type="password" minlength="6" required autocomplete="new-password"><button type="button" class="cloud-eye" data-password="cloudNewPass" aria-controls="cloudNewPass" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="m4 4 16 16"/></svg></button></span></label><button class="btn">保存新密码</button></form><div id="cloudAccount" hidden><p id="cloudAddress"></p><button class="btn" id="cloudMerge">合并 / 立即同步</button><button class="btn ghost" id="cloudSignout">退出登录</button></div></section><section class="settings-row deck-backup"><header class="backup-heading"><b>我的词库备份</b><strong id="backupCount"></strong></header><small id="backupStatus">词和句子保存在当前设备的这个入口。</small><button type="button" class="btn" id="shareDeck">保存或分享词库备份</button><small id="shareHint" role="status">可存入 iCloud 云盘，也可以在聊天里作为附件发送。</small><div class="backup-tools"><button type="button" class="btn ghost" id="exportDeck">下载备份文件</button><label class="btn ghost" for="importDeck">合并已有备份<input type="file" id="importDeck" accept=".json,application/json"></label></div><details open><summary>本机恢复选项</summary><button type="button" class="btn ghost" id="restoreReduction">查找并合并缺少的词和句子</button><button type="button" class="btn ghost" id="settingsStarter">补回基础 12 词</button></details></section><section class="settings-row"><b>趣味练习背景</b><div id="bgPreview" class="practice-feature"><b>趣味练习</b></div><label>背景色 <input id="bgColor" type="color" value="#614681"></label><label>上传背景图片 <input id="bgFile" type="file" accept="image/*"></label><label>图片缩放 <input id="bgZoom" type="range" min="100" max="250" value="100"></label><button id="bgClear" class="btn ghost">移除图片</button><button id="bgApply" class="btn">应用背景</button></section><div id="settingsPractice"></div><div class="settings-row"><label for="sentenceCount">每轮句子</label><select id="sentenceCount"><option value="0">暂不练句子</option><option value="2">2 句</option><option value="5">5 句</option><option value="all">全部句子</option></select></div><div class="settings-row"><label for="themeSelect">界面主题</label><select id="themeSelect"><option value="purple">薰衣草紫</option><option value="blue">晴空蓝</option><option value="peach">蜜桃粉</option><option value="mint">薄荷绿</option><option value="custom">自选颜色</option></select><input type="color" id="customColor" value="#7850aa" aria-label="选择主题颜色"></div><p class="ocr-status">设置会保存在这台设备上。</p></section></div>
+  <div class="overlay" id="settingsOverlay"><section class="sheet"><div class="sheet-head"><h2>账号与备份</h2><button class="close" data-close="settingsOverlay">✕</button></div><section class="settings-row deck-backup"><b>私人云同步</b><p id="cloudStatus" role="status">正在准备登录…</p><form class="edit-fields" id="cloudAuth"><label>邮箱<input type="email" required autocomplete="email" id="cloudEmail"></label><label>密码<span class="cloud-password"><input type="password" required minlength="6" autocomplete="current-password" id="cloudPass"><button type="button" class="cloud-eye" data-password="cloudPass" aria-controls="cloudPass" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="m4 4 16 16"/></svg></button></span></label><button class="btn" type="submit">登录拾词</button><button class="btn ghost" type="submit" id="cloudRegister">首次使用：注册拾词账号</button></form><button id="cloudForgot" type="button" class="btn ghost">忘记密码</button><small id="cloudResetStatus" role="status" aria-live="polite"></small><form id="cloudRecovery" class="edit-fields" hidden><label>设置新的拾词密码<span class="cloud-password"><input id="cloudNewPass" type="password" minlength="6" required autocomplete="new-password"><button type="button" class="cloud-eye" data-password="cloudNewPass" aria-controls="cloudNewPass" aria-label="显示密码" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="m4 4 16 16"/></svg></button></span></label><button class="btn">保存新密码</button></form><div id="cloudAccount" hidden><p id="cloudAddress"></p><button class="btn" id="cloudMerge">合并 / 立即同步</button><button class="btn ghost" id="cloudSignout">退出登录</button></div></section><section class="settings-row deck-backup"><header class="backup-heading"><b>我的词库备份</b><strong id="backupCount"></strong></header><small id="backupStatus">词和句子保存在当前设备的这个入口。</small><button type="button" class="btn" id="shareDeck">保存或分享词库备份</button><small id="shareHint" role="status">可存入 iCloud 云盘，也可以在聊天里作为附件发送。</small><div class="backup-tools"><button type="button" class="btn ghost" id="exportDeck">下载备份文件</button><label class="btn ghost" for="importDeck">合并已有备份<input type="file" id="importDeck" accept=".json,application/json"></label></div><details open><summary>本机恢复选项</summary><button type="button" class="btn ghost" id="restoreReduction">查找并合并缺少的词和句子</button><button type="button" class="btn ghost" id="settingsStarter">补回基础 12 词</button></details></section><section class="settings-row"><b>趣味练习背景</b><div id="bgPreview" class="practice-feature"><b>趣味练习</b></div><label>背景色 <input id="bgColor" type="color" value="#fda2d0"></label><label>上传背景图片 <input id="bgFile" type="file" accept="image/*"></label><label>图片缩放 <input id="bgZoom" type="range" min="100" max="250" value="100"></label><button id="bgClear" class="btn ghost">移除图片</button><button id="bgApply" class="btn">应用背景</button></section><div id="settingsPractice"></div><div class="settings-row"><label for="sentenceCount">每轮句子</label><select id="sentenceCount"><option value="0">暂不练句子</option><option value="2">2 句</option><option value="5">5 句</option><option value="all">全部句子</option></select></div><div class="settings-row"><label for="themeSelect">界面主题</label><select id="themeSelect"><option value="purple">薰衣草紫</option><option value="blue">晴空蓝</option><option value="peach">蜜桃粉</option><option value="mint">薄荷绿</option><option value="custom">自选颜色</option></select><input type="color" id="customColor" value="#7850aa" aria-label="选择主题颜色"></div><p class="ocr-status">设置会保存在这台设备上。</p></section></div>
   <div class="overlay" id="progressOverlay"><section class="sheet"><div class="sheet-head"><h2>我的学习进度</h2><button class="close" data-close="progressOverlay">✕</button></div><div id="progressDetails" class="progress-details"></div><button class="btn" id="progressPractice">继续练习</button></section></div>
   <div class="overlay" id="dueOverlay"><section class="sheet due-sheet"><div class="sheet-head"><div><small class="due-kicker">TODAY'S FOCUS</small><h2>今日待打卡</h2></div><button class="close" data-close="dueOverlay">✕</button></div><p class="due-intro">这些词到了该再见一面的时间。先听一遍，再选择今天想练的。</p><label><input type="checkbox" id="dueAll"> 全选今天的词</label><div id="dueList" class="due-list"></div><button class="btn due-start" id="dueStart" type="button">练习今天的词</button></section></div>
   <div class="overlay" id="collectionOverlay"><section class="sheet"><div class="sheet-head"><h2>全部收藏 <small id="collectionCount"></small></h2><button class="close" data-close="collectionOverlay">✕</button></div><div id="collectionList" class="collection-list"></div></section></div>
@@ -128,7 +127,7 @@
   <div class="overlay" id="talkOverlay"><section class="sheet"><div class="sheet-head"><div><h2>🎙 情景对话</h2><small>大胆说，先流利再完美</small></div><button class="close" data-close="talkOverlay">✕</button></div><div class="scene-picker" id="scenePicker"><p>选一个今天想练的真实场景：</p><div class="scene-grid" id="sceneGrid"></div></div><div class="talk-wrap" id="talkWrap"><div class="sheet-head"><button class="btn ghost" id="backScenes">← 换场景</button><b id="sceneTitle"></b><span id="turnCount"></span></div><div class="chat" id="chatLog"></div><div class="coach" id="coachTip">先听对方说，然后按住麦克风回答。</div><div class="hint-row"><span>不知道怎么说？</span><button class="hint-chip" id="showHint">给我一句提示</button><span id="hintText"></span></div><div class="talk-input"><button class="mic" id="micBtn" aria-label="开始语音输入">🎙</button><textarea id="talkAnswer" placeholder="点击麦克风说英语，也可以直接打字"></textarea><button class="btn send" id="sendTalk">发送</button></div></div></section></div>
   <div class="toast" id="toast"></div>
   <script src="./supabase-client.js"></script>
-  <script src="./cloud-sync.js?v=42"></script>
+  <script src="./cloud-sync.js?v=44"></script>
   <script>
     (async function startApp(){
     const KEY='shici.words.v1', META='shici.meta.v1';
@@ -512,16 +511,19 @@
     };
     const bgKey='shici.practice.background.v1',bgCard=document.querySelector('article.practice-feature');
     let appliedBg=null,draftBg;
-    try{appliedBg=JSON.parse(localStorage.getItem(bgKey))}catch{}
+    try{
+      appliedBg=JSON.parse(localStorage.getItem(bgKey));
+      if(appliedBg?.color==='#614681' && !appliedBg.image && !appliedBg.customized)appliedBg=null;
+    }catch{}
     function paintBg(el,bg){
-      el.classList.toggle('custom-bg',!!bg);
+      el.classList.toggle('custom-bg',!!bg);el.classList.toggle('has-bg-image',!!bg?.image);
       if(!bg)return;
       el.style.setProperty('--bg-tint',bg.color);
       el.style.setProperty('--bg-image',bg.image?'url("'+bg.image+'")':'none');
       el.style.setProperty('--bg-scale',String(bg.zoom/100));
     }
     function resetBgEditor(){
-      draftBg={color:'#614681',image:'',zoom:100,...appliedBg};
+      draftBg={color:'#fda2d0',image:'',zoom:100,...appliedBg};
       $('#bgColor').value=draftBg.color;$('#bgZoom').value=draftBg.zoom;
       paintBg($('#bgPreview'),draftBg);
     }
@@ -540,7 +542,7 @@
     };
     $('#bgClear').onclick=()=>{imageJob++;$('#bgApply').disabled=false;draftBg.image='';paintBg($('#bgPreview'),draftBg)};
     $('#bgApply').onclick=()=>{
-      try{localStorage.setItem(bgKey,JSON.stringify(draftBg));appliedBg={...draftBg};paintBg(bgCard,appliedBg);hide('settingsOverlay');toast('练习背景已应用')}
+      try{draftBg.customized=true;localStorage.setItem(bgKey,JSON.stringify(draftBg));appliedBg={...draftBg};paintBg(bgCard,appliedBg);hide('settingsOverlay');toast('练习背景已应用')}
       catch{toast('设备空间不足，请尝试较小的图片')}
     };
 
@@ -705,7 +707,6 @@
       }catch{toast('保存未完成，请检查设备空间后重试')}
     }
     $('#homeStarter').onclick=$('#settingsStarter').onclick=addStarterWords;
-    $('#homeCloud').onclick=()=>$('#openSettings').click();
     $('#inspectLibrary').onclick=()=>$('#openSettings').click();
     $('#restoreReduction').onclick=async()=>{
       const cloudCopy=window.shiciRecoveryCopy?.()||{};
