@@ -75,7 +75,7 @@
     .cloud-password{position:relative;display:block}.cloud-password input{width:100%;padding-right:52px}.cloud-eye{position:absolute;inset:0 4px 0 auto;display:grid;place-items:center;width:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}.cloud-eye svg{width:22px;height:22px}.cloud-eye[aria-pressed="false"] .eye-slash{display:none}
   word-ipa{display:block;color:#5c5663;font:400 15px/1.45 system-ui,sans-serif;letter-spacing:0;overflow-wrap:anywhere}button word-ipa{color:inherit;font-size:14px}#flashDefinition{text-align:left;border-top:1px solid #ddd6de;margin:12px 0;padding:12px 4px;line-height:1.5}#flashDefinition p{margin:6px 0}#flashDefinition small,#flashDefinition a{font-size:12px}#flashDefinition a{color:#60408d}</style>
 <link rel="stylesheet" href="./visual36.css">
-<link rel="stylesheet" href="./melfy-home.css?v=46">
+<link rel="stylesheet" href="./melfy-home.css?v=52">
 <style>
     .overlay > section, .install-panel {
       max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 8px));
@@ -126,6 +126,7 @@
     <section class="home">
       <header class="melfy-hero">
         <h1 class="sr-home">Melfy 拾词</h1>
+        <button type="button" id="homePosterEdit" aria-label="更改首页背景图" aria-haspopup="dialog" aria-controls="posterEditor"></button>
         <div class="melfy-toolbar">
           <button type="button" id="homeMenu"  aria-label="打开首页菜单"><i aria-hidden="true"></i></button>
           <button type="button" id="openProfile" aria-label="我的" title="我的"></button>
@@ -890,5 +891,5 @@
 <label class="poster-upload">从相册选择图片<input type="file" id="posterFile" accept="image/*"></label>
 <label>缩放 <input type="range" id="posterZoom" min="1" max="3" step=".01"></label>
 <p id="posterStatus" role="status"></p><footer><button id="posterReset">恢复默认</button><button id="posterSave">保存海报</button></footer></dialog>
-<script src="./poster-editor.js"></script><script src="./profile-avatar.js"></script></body>
+<script src="./poster-editor.js?v=52"></script><script src="./profile-avatar.js"></script></body>
 </html>

@@ -26,9 +26,11 @@
   }
   const refresh=()=>{paint(preview,draft);zoom.value=draft.zoom};
   paint(home,saved);
-  byId('editPoster').onclick=()=>{
+  function openPosterEditor(){
     draft={...saved};status.textContent='';file.value='';refresh();dialog.showModal();
-  };
+  }
+  byId('editPoster').onclick=openPosterEditor;
+  byId('homePosterEdit').onclick=openPosterEditor;
   dialog.onclose=()=>{job++;drag=null;byId('posterSave').disabled=false};
   file.onchange=async()=>{
     const picked=file.files[0];if(!picked)return;
