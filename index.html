@@ -75,7 +75,7 @@
     .cloud-password{position:relative;display:block}.cloud-password input{width:100%;padding-right:52px}.cloud-eye{position:absolute;inset:0 4px 0 auto;display:grid;place-items:center;width:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}.cloud-eye svg{width:22px;height:22px}.cloud-eye[aria-pressed="false"] .eye-slash{display:none}
   word-ipa{display:block;color:#5c5663;font:400 15px/1.45 system-ui,sans-serif;letter-spacing:0;overflow-wrap:anywhere}button word-ipa{color:inherit;font-size:14px}#flashDefinition{text-align:left;border-top:1px solid #ddd6de;margin:12px 0;padding:12px 4px;line-height:1.5}#flashDefinition p{margin:6px 0}#flashDefinition small,#flashDefinition a{font-size:12px}#flashDefinition a{color:#60408d}</style>
 <link rel="stylesheet" href="./visual36.css">
-<link rel="stylesheet" href="./melfy-home.css?v=54">
+<link rel="stylesheet" href="./melfy-home.css?v=55">
 <style>
     .overlay > section, .install-panel {
       max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 8px));
@@ -675,7 +675,51 @@
       $('#testStage').textContent='词义考察 · 选择正确翻译';$('#meaningChoices').style.display='grid';const w=task.word,alternatives=[...words.map(x=>x.meaning),...meaningBank].filter((m,i,a)=>m&&m!==w.meaning&&a.indexOf(m)===i),options=shuffle([w.meaning,...shuffle(alternatives).slice(0,3)]);$('#meaningChoices').innerHTML=options.map(m=>`<button class="choice" data-meaning="${esc(m)}">${esc(m)}</button>`).join('');$$('#meaningChoices .choice').forEach(b=>b.onclick=()=>gradeMeaning(b,w));
     }
     gradeMeaning=(btn,w)=>{const answer=reviewTasks[taskPos].type==='listen'?w.word:w.meaning;meaningPassed=btn.dataset.meaning===answer;if(meaningPassed)celebrateCorrect();$$('#meaningChoices .choice').forEach(b=>{b.disabled=true;if(b.dataset.meaning===answer)b.classList.add('correct')});if(!meaningPassed)btn.classList.add('wrong');$('#testFeedback').textContent=meaningPassed?'✓ 答对了！':'正确答案：'+answer;$('#testNext').classList.add('show')};
-    $('#matchPane').onclick=e=>{const b=e.target.closest('.match-option');if(!b||b.classList.contains('matched'))return;const left=b.dataset.matchLeft,right=b.dataset.matchRight;if(left){if(matchLeft)matchLeft.classList.remove('selected');matchLeft=b;b.classList.add('selected')}if(right){if(matchRight)matchRight.classList.remove('selected');matchRight=b;b.classList.add('selected')}if(!matchLeft||!matchRight)return;const a=matchLeft,c=matchRight;matchLeft=null;matchRight=null;if(a.dataset.matchLeft===c.dataset.matchRight){a.classList.remove('selected');c.classList.remove('selected');a.classList.add('matched');c.classList.add('matched');matchedIds.add(a.dataset.matchLeft);celebrateCorrect();$('#testFeedback').textContent=`已配对 ${matchedIds.size} / 5 组`;if(matchedIds.size===5){$('#testFeedback').textContent='✓ 5 组全部配对成功！';$('#testNext').classList.add('show')}}else{a.classList.add('wrong');c.classList.add('wrong');$('#testFeedback').textContent='再试一次';setTimeout(()=>{a.classList.remove('selected','wrong');c.classList.remove('selected','wrong')},550)}};
+    const matchMissTone = new Audio('./audio/match-miss.wav');
+    $('#matchPane').onclick = event => {
+      const button = event.target.closest('.match-option');
+      if (!button || button.disabled || button.classList.contains('matched')) return;
+      if (button.dataset.matchLeft) {
+        matchLeft?.classList.remove('selected');
+        matchLeft = button;
+      } else {
+        matchRight?.classList.remove('selected');
+        matchRight = button;
+      }
+      button.classList.add('selected');
+      if (!matchLeft || !matchRight) return;
+      const left = matchLeft, right = matchRight;
+      matchLeft = matchRight = null;
+      left.classList.remove('selected');
+      right.classList.remove('selected');
+      if (left.dataset.matchLeft !== right.dataset.matchRight) {
+        for (const card of [left, right]) {
+          card.disabled = true;
+          card.classList.add('wrong');
+        }
+        $('#testFeedback').textContent = '这两个词不匹配，再试一次';
+        setTimeout(() => {
+          for (const card of [left, right]) {
+            card.classList.remove('wrong');
+            card.disabled = false;
+          }
+        }, 500);
+        matchMissTone.currentTime = 0;
+        matchMissTone.play().catch(() => {});
+        navigator.vibrate?.(55);
+        return;
+      }
+      left.classList.add('matched');
+      right.classList.add('matched');
+      matchedIds.add(left.dataset.matchLeft);
+      const total = reviewTasks[taskPos].group.length;
+      $('#testFeedback').textContent = `已配对 ${matchedIds.size} / ${total} 组`;
+      if (matchedIds.size === total) {
+        $('#testFeedback').textContent = `✓ ${total} 组全部配对成功！`;
+        $('#testNext').classList.add('show');
+        celebrateCorrect();
+      }
+    };
     startReview=(selectedOnly=false)=>{const pool=!selectedOnly&&$('#randomAll').checked?[...words]:words.filter(w=>selectedDue.has(w.id));const amount=$('#practiceCount').value==='all'?pool.length:Number($('#practiceCount').value);const chosen=shuffle(pool).slice(0,amount);const sentenceAmount=$('#sentenceCount').value==='all'?sentences.length:Number($('#sentenceCount').value);const chosenSentences=shuffle([...sentences]).slice(0,sentenceAmount);if(!chosen.length&&!chosenSentences.length){toast('先收录单词或句子再开始练习');return}reviewTasks=shuffle([...makeReviewTasks(chosen),...chosenSentences.map(sentence=>({type:'sentence',sentence}))]);sessionScores=new Map(chosen.map(w=>[w.id,{meaning:false,pronounce:false}]));taskPos=0;show('reviewOverlay');renderReviewTask()};
     $('#startReview').onclick=()=>startReview();
     $('#startSelected').onclick=()=>{if(!selectedDue.size){toast('先勾选要练的词');return}hide('collectionOverlay');startReview(true)};
