@@ -684,6 +684,8 @@
       if(recognition){recognition.stop();return}
       try{const current=new SpeechRecognition();readingSession=current;recognition=current;current.lang='en-US';current.interimResults=true;current.continuous=false;current.maxAlternatives=5;
         const btn=$('#pronounceMic');btn.classList.add('listening');btn.textContent='■';$('#pronouncePrompt').textContent=readInContext?'正在听，请读出整句…':'正在听，请读出单词…';$('#heardText').textContent='';$('#testFeedback').textContent='';
+        primePracticePlayer();
+        let graded = false;
         const taskAtStart = reviewTasks[taskPos];
         current.onresult = event => {
           if (recognition !== current || reviewTasks[taskPos] !== taskAtStart ||
@@ -691,7 +693,7 @@
           const rows = Array.from(event.results);
           const heard = speechText(rows);
           $('#heardText').textContent = '系统听到：' + heard;
-          if (!rows.length || rows.some(row => !row.isFinal) || pronunciationPassed) return;
+          if (!rows.length || rows.some(row => !row.isFinal) || graded || pronunciationPassed) return;
           const parts = rows.map(row => row[0].transcript.trim());
           const candidates = [heard];
           rows.forEach((row, index) => {
@@ -702,6 +704,8 @@
             }
           });
           const match = candidates.find(checkPronunciation);
+          graded = true;
+          soundAnswer(Boolean(match));
           if (match) {
             $('#heardText').textContent = '系统听到：' + match;
             pronunciationPassed = true;
@@ -765,8 +769,22 @@
       if(task.type==='listen'){$('#testStage').textContent='听音选词 · 点音波后选英文';$('#quizWord').innerHTML='<button class="listen-wave" id="listenWave" type="button" aria-label="点击播放单词发音"><i></i><i></i><i></i><i></i><i></i></button>';$('#listenWave').onclick=()=>{const wave=$('#listenWave');wave.classList.remove('playing');void wave.offsetWidth;wave.classList.add('playing');speak(task.word.word);setTimeout(()=>wave.isConnected&&wave.classList.remove('playing'),2400)};$('#meaningChoices').style.display='grid';const w=task.word,others=shuffle(words.filter(x=>x.id!==w.id)).slice(0,3).map(x=>x.word);$('#meaningChoices').innerHTML=shuffle([w.word,...others]).map(m=>`<button class="choice" data-meaning="${esc(m)}">${esc(m)}${ipaMarkup(words.find(item=>item.word===m)||{word:m})}</button>`).join('');$$('#meaningChoices .choice').forEach(b=>b.onclick=()=>gradeMeaning(b,w));return}
       $('#testStage').textContent='词义考察 · 选择正确翻译';$('#meaningChoices').style.display='grid';const w=task.word,alternatives=[...words.map(x=>x.meaning),...meaningBank].filter((m,i,a)=>m&&m!==w.meaning&&a.indexOf(m)===i),options=shuffle([w.meaning,...shuffle(alternatives).slice(0,3)]);$('#meaningChoices').innerHTML=options.map(m=>`<button class="choice" data-meaning="${esc(m)}">${esc(m)}</button>`).join('');$$('#meaningChoices .choice').forEach(b=>b.onclick=()=>gradeMeaning(b,w));
     }
-    gradeMeaning=(btn,w)=>{const answer=reviewTasks[taskPos].type==='listen'?w.word:w.meaning;meaningPassed=btn.dataset.meaning===answer;if(meaningPassed)celebrateCorrect();$$('#meaningChoices .choice').forEach(b=>{b.disabled=true;if(b.dataset.meaning===answer)b.classList.add('correct')});if(!meaningPassed)btn.classList.add('wrong');$('#testFeedback').textContent=meaningPassed?'✓ 答对了！':'正确答案：'+answer;$('#testNext').classList.add('show')};
-    const matchMissTone = new Audio('./audio/match-miss.wav');
+    gradeMeaning=(btn,w)=>{const answer=reviewTasks[taskPos].type==='listen'?w.word:w.meaning;meaningPassed=btn.dataset.meaning===answer;soundAnswer(meaningPassed);if(meaningPassed)celebrateCorrect();$$('#meaningChoices .choice').forEach(b=>{b.disabled=true;if(b.dataset.meaning===answer)b.classList.add('correct')});if(!meaningPassed)btn.classList.add('wrong');$('#testFeedback').textContent=meaningPassed?'✓ 答对了！':'正确答案：'+answer;$('#testNext').classList.add('show')};
+    const practicePlayer = new Audio();
+    practicePlayer.preload = 'auto';
+    function playPracticeCue(source) {
+      try {
+        practicePlayer.src = source;
+        practicePlayer.play().catch(() => {});
+      } catch {}
+    }
+    function soundAnswer(correct) {
+      playPracticeCue(correct ? './audio/practice-correct.wav' : './audio/match-miss.wav');
+    }
+    // Activate this media element during the mic tap for the later recognition callback.
+    function primePracticePlayer() {
+      playPracticeCue('data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA');
+    }
     $('#matchPane').onclick = event => {
       const button = event.target.closest('.match-option');
       if (!button || button.disabled || button.classList.contains('matched')) return;
@@ -795,14 +813,14 @@
             card.disabled = false;
           }
         }, 500);
-        matchMissTone.currentTime = 0;
-        matchMissTone.play().catch(() => {});
+        soundAnswer(false);
         navigator.vibrate?.(55);
         return;
       }
       left.classList.add('matched');
       right.classList.add('matched');
       matchedIds.add(left.dataset.matchLeft);
+      soundAnswer(true);
       const total = reviewTasks[taskPos].group.length;
       $('#testFeedback').textContent = `已配对 ${matchedIds.size} / ${total} 组`;
       if (matchedIds.size === total) {
@@ -958,7 +976,7 @@
     $('#sentenceForm').onsubmit=e=>{e.preventDefault();const english=$('#sentenceEnglish').value.trim(),chinese=$('#sentenceChinese').value.trim();if(!english||!chinese)return;if(editingSentenceId){Object.assign(sentences.find(s=>s.id===editingSentenceId),{english,chinese})}else sentences.unshift({id:crypto.randomUUID?.()||String(Date.now()),english,chinese,created:Date.now()});saveRecord(SENTENCE_KEY,JSON.stringify(sentences));editingSentenceId=null;e.target.reset();$('#saveSentence').textContent='收录句子';renderSentences();render();toast('句子已保存')};
     $('#sentenceList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.sentenceSpeak||b.dataset.sentenceEdit||b.dataset.sentenceDelete,s=sentences.find(x=>x.id===id);if(!s)return;if(b.dataset.sentenceSpeak){speak(s.english);return}if(b.dataset.sentenceEdit){editingSentenceId=id;$('#sentenceEnglish').value=s.english;$('#sentenceChinese').value=s.chinese;$('#saveSentence').textContent='保存修改';$('#sentenceEnglish').focus();return}if(!confirm('删除这句话？'))return;window.recordShiciDeletion?.('sentences',id);sentences=sentences.filter(x=>x.id!==id);saveRecord(SENTENCE_KEY,JSON.stringify(sentences));render();renderSentences()};
     const baseRenderReviewTask=renderReviewTask;
-    renderReviewTask=function(){stopReading();clearCorrectBurst();const task=reviewTasks[taskPos];if(task?.type!=='sentence'){$('#quizWord').style.fontSize='';baseRenderReviewTask();return}$('#reviewIndex').textContent=`${taskPos+1} / ${reviewTasks.length}`;$('#progressBar').style.width=`${taskPos/reviewTasks.length*100}%`;$('#testStage').textContent='句子翻译 · 选出正确意思';$('#quizSpeak').style.display='';$('#quizWord').textContent=task.sentence.english;$('#quizWord').style.fontSize='clamp(24px,5vw,40px)';$('#quizPhonetic').textContent='';$('#pronunciationPane').classList.remove('show');$('#matchPane').classList.remove('show');$('#meaningChoices').style.display='grid';$('#testFeedback').textContent='';$('#testNext').classList.remove('show');const answer=task.sentence.chinese,alternatives=[...sentences.map(s=>s.chinese),...words.map(w=>w.meaning),...meaningBank].filter((x,i,a)=>x&&x!==answer&&a.indexOf(x)===i);$('#meaningChoices').innerHTML=shuffle([answer,...shuffle(alternatives).slice(0,3)]).map(x=>`<button class="choice" data-sentence-choice="${esc(x)}">${esc(x)}</button>`).join('');$$('[data-sentence-choice]').forEach(b=>b.onclick=()=>{const correct=b.dataset.sentenceChoice===answer;if(correct)celebrateCorrect();$$('[data-sentence-choice]').forEach(x=>{x.disabled=true;if(x.dataset.sentenceChoice===answer)x.classList.add('correct')});if(!correct)b.classList.add('wrong');$('#testFeedback').textContent=correct?'✓ 答对了！':'正确答案：'+answer;$('#testNext').classList.add('show')})};
+    renderReviewTask=function(){stopReading();clearCorrectBurst();const task=reviewTasks[taskPos];if(task?.type!=='sentence'){$('#quizWord').style.fontSize='';baseRenderReviewTask();return}$('#reviewIndex').textContent=`${taskPos+1} / ${reviewTasks.length}`;$('#progressBar').style.width=`${taskPos/reviewTasks.length*100}%`;$('#testStage').textContent='句子翻译 · 选出正确意思';$('#quizSpeak').style.display='';$('#quizWord').textContent=task.sentence.english;$('#quizWord').style.fontSize='clamp(24px,5vw,40px)';$('#quizPhonetic').textContent='';$('#pronunciationPane').classList.remove('show');$('#matchPane').classList.remove('show');$('#meaningChoices').style.display='grid';$('#testFeedback').textContent='';$('#testNext').classList.remove('show');const answer=task.sentence.chinese,alternatives=[...sentences.map(s=>s.chinese),...words.map(w=>w.meaning),...meaningBank].filter((x,i,a)=>x&&x!==answer&&a.indexOf(x)===i);$('#meaningChoices').innerHTML=shuffle([answer,...shuffle(alternatives).slice(0,3)]).map(x=>`<button class="choice" data-sentence-choice="${esc(x)}">${esc(x)}</button>`).join('');$$('[data-sentence-choice]').forEach(b=>b.onclick=()=>{const correct=b.dataset.sentenceChoice===answer;soundAnswer(correct);if(correct)celebrateCorrect();$$('[data-sentence-choice]').forEach(x=>{x.disabled=true;if(x.dataset.sentenceChoice===answer)x.classList.add('correct')});if(!correct)b.classList.add('wrong');$('#testFeedback').textContent=correct?'✓ 答对了！':'正确答案：'+answer;$('#testNext').classList.add('show')})};
     const baseQuizSpeak=$('#quizSpeak').onclick;$('#quizSpeak').onclick=()=>{const task=reviewTasks[taskPos];if(task?.type==='sentence')speak(task.sentence.english);else if(task?.type==='pronounce'){stopReading();speak(readInContext?readingLine(task.word):task.word.word)}else baseQuizSpeak()};
     function syncDueSelection() {
       const boxes = [...$$('[data-due-id]')];
