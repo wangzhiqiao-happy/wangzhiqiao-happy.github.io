@@ -676,7 +676,7 @@
     };
 
     // Speech recognition varies across iPhone versions; always show a clear fallback.
-    $('#selfPronounce').onclick=()=>{pronunciationPassed=true;completeTestWord()};
+    $('#selfPronounce').onclick=()=>{if(!pronunciationPassed){stopReading();soundAnswer(true)}pronunciationPassed=true;completeTestWord()};
     $('#pronounceMic').onclick=()=>{
       speaker.stop();
       const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -684,7 +684,7 @@
       if(recognition){recognition.stop();return}
       try{const current=new SpeechRecognition();readingSession=current;recognition=current;current.lang='en-US';current.interimResults=true;current.continuous=false;current.maxAlternatives=5;
         const btn=$('#pronounceMic');btn.classList.add('listening');btn.textContent='■';$('#pronouncePrompt').textContent=readInContext?'正在听，请读出整句…':'正在听，请读出单词…';$('#heardText').textContent='';$('#testFeedback').textContent='';
-        primePracticePlayer();
+        prepareAnswerAudio();
         let graded = false;
         const taskAtStart = reviewTasks[taskPos];
         current.onresult = event => {
@@ -705,7 +705,13 @@
           });
           const match = candidates.find(checkPronunciation);
           graded = true;
-          soundAnswer(Boolean(match));
+          stopReading();
+          $('#pronouncePrompt').textContent = match ? '已通过' : '点击麦克风再试一次';
+          const sequence = cueSequence;
+          setTimeout(() => {
+            if (sequence === cueSequence && !readingSession && !document.hidden &&
+                $('#reviewOverlay').classList.contains('show')) soundAnswer(Boolean(match));
+          }, 160);
           if (match) {
             $('#heardText').textContent = '系统听到：' + match;
             pronunciationPassed = true;
@@ -770,20 +776,46 @@
       $('#testStage').textContent='词义考察 · 选择正确翻译';$('#meaningChoices').style.display='grid';const w=task.word,alternatives=[...words.map(x=>x.meaning),...meaningBank].filter((m,i,a)=>m&&m!==w.meaning&&a.indexOf(m)===i),options=shuffle([w.meaning,...shuffle(alternatives).slice(0,3)]);$('#meaningChoices').innerHTML=options.map(m=>`<button class="choice" data-meaning="${esc(m)}">${esc(m)}</button>`).join('');$$('#meaningChoices .choice').forEach(b=>b.onclick=()=>gradeMeaning(b,w));
     }
     gradeMeaning=(btn,w)=>{const answer=reviewTasks[taskPos].type==='listen'?w.word:w.meaning;meaningPassed=btn.dataset.meaning===answer;soundAnswer(meaningPassed);if(meaningPassed)celebrateCorrect();$$('#meaningChoices .choice').forEach(b=>{b.disabled=true;if(b.dataset.meaning===answer)b.classList.add('correct')});if(!meaningPassed)btn.classList.add('wrong');$('#testFeedback').textContent=meaningPassed?'✓ 答对了！':'正确答案：'+answer;$('#testNext').classList.add('show')};
-    const practicePlayer = new Audio();
-    practicePlayer.preload = 'auto';
-    function playPracticeCue(source) {
+    const answerTones = [new Audio('./audio/match-miss.wav'), new Audio('./audio/practice-correct.wav')];
+    let answerContext, cueSequence = 0;
+    function prepareAnswerAudio() {
       try {
-        practicePlayer.src = source;
-        practicePlayer.play().catch(() => {});
+        const Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) return;
+        answerContext ||= new Context();
+        if (answerContext.state !== 'running') answerContext.resume().catch(() => {});
       } catch {}
     }
     function soundAnswer(correct) {
-      playPracticeCue(correct ? './audio/practice-correct.wav' : './audio/match-miss.wav');
-    }
-    // Activate this media element during the mic tap for the later recognition callback.
-    function primePracticePlayer() {
-      playPracticeCue('data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA');
+      const sequence = ++cueSequence;
+      speaker.stop();
+      const player = answerTones[Number(correct)];
+      answerTones.forEach(tone => tone.pause());
+      player.currentTime = 0;
+      let recovered = false;
+      function recover() {
+        if (recovered || sequence !== cueSequence || !answerContext ||
+            answerContext.state !== 'running' || document.hidden) return;
+        recovered = true;
+        player.pause();
+        const time = answerContext.currentTime;
+        const oscillator = answerContext.createOscillator(), gain = answerContext.createGain();
+        oscillator.connect(gain);
+        gain.connect(answerContext.destination);
+        oscillator.frequency.setValueAtTime(correct ? 659 : 330, time);
+        oscillator.frequency.setValueAtTime(correct ? 880 : 233, time + 0.10);
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.exponentialRampToValueAtTime(0.22, time + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+        oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+        oscillator.start(time);
+        oscillator.stop(time + 0.29);
+      }
+      const watchdog = setTimeout(recover, 350);
+      player.play().then(() => clearTimeout(watchdog), () => {
+        clearTimeout(watchdog);
+        recover();
+      });
     }
     $('#matchPane').onclick = event => {
       const button = event.target.closest('.match-option');
@@ -829,7 +861,7 @@
         celebrateCorrect();
       }
     };
-    startReview=(selectedOnly=false)=>{const pool=!selectedOnly&&$('#randomAll').checked?[...words]:words.filter(w=>selectedDue.has(w.id));const amount=$('#practiceCount').value==='all'?pool.length:Number($('#practiceCount').value);const chosen=shuffle(pool).slice(0,amount);const sentenceAmount=$('#sentenceCount').value==='all'?sentences.length:Number($('#sentenceCount').value);const chosenSentences=shuffle([...sentences]).slice(0,sentenceAmount);if(!chosen.length&&!chosenSentences.length){toast('先收录单词或句子再开始练习');return}reviewTasks=shuffle([...makeReviewTasks(chosen),...chosenSentences.map(sentence=>({type:'sentence',sentence}))]);sessionScores=new Map(chosen.map(w=>[w.id,{meaning:false,pronounce:false}]));taskPos=0;show('reviewOverlay');renderReviewTask()};
+    startReview=(selectedOnly=false)=>{prepareAnswerAudio();const pool=!selectedOnly&&$('#randomAll').checked?[...words]:words.filter(w=>selectedDue.has(w.id));const amount=$('#practiceCount').value==='all'?pool.length:Number($('#practiceCount').value);const chosen=shuffle(pool).slice(0,amount);const sentenceAmount=$('#sentenceCount').value==='all'?sentences.length:Number($('#sentenceCount').value);const chosenSentences=shuffle([...sentences]).slice(0,sentenceAmount);if(!chosen.length&&!chosenSentences.length){toast('先收录单词或句子再开始练习');return}reviewTasks=shuffle([...makeReviewTasks(chosen),...chosenSentences.map(sentence=>({type:'sentence',sentence}))]);sessionScores=new Map(chosen.map(w=>[w.id,{meaning:false,pronounce:false}]));taskPos=0;show('reviewOverlay');renderReviewTask()};
     $('#startReview').onclick=()=>startReview();
     $('#startSelected').onclick=()=>{if(!selectedDue.size){toast('先勾选要练的词');return}hide('collectionOverlay');startReview(true)};
     completeTestWord=()=>{const task=reviewTasks[taskPos];if(task.type==='match'){if(matchedIds.size!==5)return;task.group.forEach(w=>sessionScores.get(w.id).meaning=true)}else if(task.type!=='sentence'){const score=sessionScores.get(task.word.id);if(task.type==='meaning'||task.type==='listen')score.meaning ||= meaningPassed;else score.pronounce ||= pronunciationPassed}taskPos++;renderReviewTask()};
