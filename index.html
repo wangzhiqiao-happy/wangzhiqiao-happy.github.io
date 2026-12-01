@@ -108,6 +108,9 @@
       background: inherit;
       pointer-events: none;
     }
+    .speech-modes{display:inline-flex;align-self:center;gap:4px;padding:4px;border-radius:18px;background:#eee7f4}
+    .speech-modes button{min-height:44px;padding:6px 14px;border:0;border-radius:15px;background:transparent;color:#47385a}
+    .speech-modes button[aria-pressed="true"]{background:white;color:#5d3b88;font-weight:700}
     .install-panel > header { display:flex; justify-content:flex-end; }
     .sheet-head > .close, .member-panel header [data-dismiss], #posterEditor form button,
     .install-panel .close, #homeReturn {
@@ -174,7 +177,7 @@
 <g fill="#fff9ee"><ellipse cx="161" cy="44" rx="10" ry="13"/><ellipse cx="180" cy="43" rx="9" ry="12"/></g>
 <g fill="#282039"><ellipse cx="164" cy="48" rx="4" ry="6"/><ellipse cx="182" cy="47" rx="4" ry="6"/></g>
 <g fill="none" stroke="#302438" stroke-width="4.5" stroke-linecap="round"><path d="M167 61q6 7 13-1M129 67q-20 8-29-6m-1 0-4-8m5 7 2-9M216 66q18 1 25 17m0 0 6 1"/></g>
-</svg><article class="quiz"><div class="stage-pill" id="testStage">第 1 关 · 选择翻译</div><button class="speak" id="quizSpeak" aria-label="播放标准发音">🔊</button><div class="big" id="quizWord"></div><div class="phonetic" id="quizPhonetic"></div><div class="choice-grid" id="meaningChoices"></div><div id="matchPane" class="match-pane"></div><div class="pronunciation-pane" id="pronunciationPane"><button class="pronounce-mic" id="pronounceMic" aria-label="开始发音测试">🎙</button><b id="pronouncePrompt">点击麦克风，读出上面的单词</b><div class="heard" id="heardText"></div><div class="test-note">判断依据：语音识别是否正确听成这个词；它不是专业音素评分。</div><button class="btn ghost" id="selfPronounce">我已跟读，继续</button><button class="btn ghost" id="skipPronounce">暂时跳过</button></div><div class="test-feedback" id="testFeedback"></div><button class="btn test-next" id="testNext">继续下一题</button></article></section></div>
+</svg><article class="quiz"><div class="stage-pill" id="testStage">第 1 关 · 选择翻译</div><button class="speak" id="quizSpeak" aria-label="播放标准发音">🔊</button><div class="big" id="quizWord"></div><div class="phonetic" id="quizPhonetic"></div><div class="choice-grid" id="meaningChoices"></div><div id="matchPane" class="match-pane"></div><div class="pronunciation-pane" id="pronunciationPane"><div class="speech-modes" aria-label="跟读方式"><button type="button" id="readWord">读单词</button><button type="button" id="readLine">放进句子读</button></div><button class="pronounce-mic" id="pronounceMic" aria-label="开始发音测试">🎙</button><b id="pronouncePrompt">点击麦克风，读出上面的单词</b><div class="heard" id="heardText"></div><div class="test-note">判断依据：语音识别是否正确听成这个词；它不是专业音素评分。</div><button class="btn ghost" id="selfPronounce">我已跟读，继续</button><button class="btn ghost" id="skipPronounce">暂时跳过</button></div><div class="test-feedback" id="testFeedback"></div><button class="btn test-next" id="testNext">继续下一题</button></article></section></div>
 
   <div class="overlay" id="talkOverlay"><section class="sheet"><div class="sheet-head"><div><h2>🎙 情景对话</h2><small>大胆说，先流利再完美</small></div><button class="close" data-close="talkOverlay" aria-label="关闭">✕</button></div><div class="scene-picker" id="scenePicker"><p>选一个今天想练的真实场景：</p><div class="scene-grid" id="sceneGrid"></div></div><div class="talk-wrap" id="talkWrap"><div class="sheet-head"><button class="btn ghost" id="backScenes">← 换场景</button><b id="sceneTitle"></b><span id="turnCount"></span></div><div class="chat" id="chatLog"></div><div class="coach" id="coachTip">先听对方说，然后按住麦克风回答。</div><div class="hint-row"><span>不知道怎么说？</span><button class="hint-chip" id="showHint">给我一句提示</button><span id="hintText"></span></div><div class="talk-input"><button class="mic" id="micBtn" aria-label="开始语音输入">🎙</button><textarea id="talkAnswer" placeholder="点击麦克风说英语，也可以直接打字"></textarea><button class="btn send" id="sendTalk">发送</button></div></div></section></div>
   <div class="toast" id="toast"></div>
@@ -390,7 +393,7 @@
       const additionsSince=start=>words.filter(w=>w.created>=start && w.created<=now).length;
       $('#addedToday').textContent='+'+additionsSince(today);$('#addedMonth').textContent='+'+additionsSince(+month);
       $('#heroText').textContent=words.length||sentences.length?`已收录 ${words.length} 个词、${sentences.length} 个句子。`:'先开启拾词，收进第一个想学的词。';$('#startReview').textContent=due.length?`开始今日测试 · ${due.length}`:'随机测试几个';}
-    function show(id){$('#'+id).classList.add('show')} function hide(id){$('#'+id).classList.remove('show')}
+    function show(id){$('#'+id).classList.add('show')} function hide(id){if(id==='reviewOverlay')stopReading();$('#'+id).classList.remove('show')}
     $('#openAdd').onclick=()=>show('addOverlay');$$('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));$$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)hide(o.id)}));
     $('#sceneGrid').innerHTML=Object.entries(scenes).map(([id,s])=>`<button class="scene-card" data-scene="${id}"><span class="scene-emoji">${s.emoji}</span><b>${s.title}</b><small>${s.level}</small></button>`).join('');
     function addBubble(text,type,sub=''){const el=document.createElement('div');el.className=`bubble ${type}`;el.innerHTML=`${esc(text)}${sub?`<small>${esc(sub)}</small>`:''}`;$('#chatLog').appendChild(el);$('#chatLog').scrollTop=$('#chatLog').scrollHeight}
@@ -411,12 +414,59 @@
     function speechText(results) {
       return Array.from(results, row => row[0].transcript.trim()).filter(Boolean).join(' ');
     }
+    let readInContext = false;
+    let readingSession = null;
+    const readingLines = {
+      pickles:'No pickles, please.', crosswalk:'Please use the crosswalk.',
+      conceal:'The curtains conceal the door.', director:'Who is the director?',
+      'alkaline toast':'I would like some alkaline toast.', 'tug of war':"Let's play tug of war.",
+      truck:'The truck is carrying furniture.', blur:'The lights blur together.',
+      allergy:'I have a peanut allergy.', scissors:'Can I borrow your scissors?',
+      dishcloth:'Where is the dishcloth?', 'flip-flops':'I packed my flip-flops.',
+      fantastic:'That sounds fantastic!'
+    };
+    function readingLine(word) {
+      const key = word.word.trim().toLowerCase();
+      const sample = readingLines[key] || word.example || knownTranslations[key]?.example;
+      if (sample && sample.toLowerCase().includes(key)) return sample;
+      return 'What does “' + word.word + '” mean?';
+    }
+    function stopReading() {
+      if (!readingSession) return;
+      const session = readingSession;
+      readingSession = null;
+      if (recognition === session) recognition = null;
+      session.onend = session.onerror = session.onresult = null;
+      session.abort();
+      $('#pronounceMic').classList.remove('listening');
+      $('#pronounceMic').textContent = '🎙';
+    }
+    function chooseReading(context) {
+      stopReading();
+      speaker.stop();
+      readInContext = context;
+      const word = queue[reviewPos];
+      $('#readWord').setAttribute('aria-pressed', String(!context));
+      $('#readLine').setAttribute('aria-pressed', String(context));
+      $('#quizWord').textContent = context ? readingLine(word) : word.word;
+      $('#quizWord').style.fontSize = context ? 'clamp(24px,6vw,34px)' : '';
+      $('#quizPhonetic').innerHTML = context ? '' : ipaMarkup(word);
+      $('#testStage').textContent = context ? '跟读短句 · ' + word.word : '跟读单词';
+      $('#heardText').textContent = '';
+      $('#testFeedback').textContent = '点嘴巴听示范，再点麦克风跟读。';
+      $('#pronouncePrompt').textContent = context ? '读出上面的整句话' : '读出上面的单词';
+      pronunciationPassed = false;
+      $('#testNext').classList.remove('show');
+    }
+    $('#readWord').onclick = () => chooseReading(false);
+    $('#readLine').onclick = () => chooseReading(true);
     function checkPronunciation(transcript) {
       const normalize = value => value.toLowerCase().replace(/[’‘']/g,'')
         .replace(/[^a-z]+/g,' ').trim();
-      const heard = normalize(transcript), target = normalize(queue[reviewPos].word);
+      const word = queue[reviewPos];
+      const heard = normalize(transcript), target = normalize(readInContext ? readingLine(word) : word.word);
       if (!target || !heard) return false;
-      return (' '+heard+' ').includes(' '+target+' ') ||
+      return (!readInContext && (' '+heard+' ').includes(' '+target+' ')) ||
         heard.replaceAll(' ','') === target.replaceAll(' ','');
     }
     function startPronunciationCheck(){const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){$('#testFeedback').textContent='这台浏览器暂不支持语音识别，请点喇叭跟读后暂时跳过。';return}if(recognition){recognition.stop();return}recognition=new SpeechRecognition();recognition.lang='en-US';recognition.interimResults=false;recognition.continuous=false;const btn=$('#pronounceMic');btn.classList.add('listening');btn.textContent='■';$('#pronouncePrompt').textContent='正在听…';$('#heardText').textContent='';recognition.onresult=e=>{const heard=e.results[0][0].transcript;pronunciationPassed=checkPronunciation(heard);$('#heardText').textContent=`系统听到：${heard}`;$('#testFeedback').textContent=pronunciationPassed?'✓ 发音通过！系统正确听出了这个词。':'还没有听成目标单词，再试一次。';if(pronunciationPassed){$('#testNext').dataset.action='next';$('#testNext').textContent='继续下一题';$('#testNext').classList.add('show')}};recognition.onerror=()=>{$('#testFeedback').textContent='没有听清，请靠近麦克风再读一次。'};recognition.onend=()=>{btn.classList.remove('listening');btn.textContent='🎙';$('#pronouncePrompt').textContent=pronunciationPassed?'已通过':'点击麦克风再试一次';recognition=null};recognition.start()}
@@ -627,8 +677,8 @@
       const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
       if(!SpeechRecognition){$('#testFeedback').textContent='这台手机暂不支持自动听写。请听标准发音后跟读，点“我已跟读，继续”。';return}
       if(recognition){recognition.stop();return}
-      try{const current=new SpeechRecognition();recognition=current;current.lang='en-US';current.interimResults=true;current.continuous=false;current.maxAlternatives=5;
-        const btn=$('#pronounceMic');btn.classList.add('listening');btn.textContent='■';$('#pronouncePrompt').textContent='正在听，请读出单词…';$('#heardText').textContent='';$('#testFeedback').textContent='';
+      try{const current=new SpeechRecognition();readingSession=current;recognition=current;current.lang='en-US';current.interimResults=true;current.continuous=false;current.maxAlternatives=5;
+        const btn=$('#pronounceMic');btn.classList.add('listening');btn.textContent='■';$('#pronouncePrompt').textContent=readInContext?'正在听，请读出整句…':'正在听，请读出单词…';$('#heardText').textContent='';$('#testFeedback').textContent='';
         const taskAtStart = reviewTasks[taskPos];
         current.onresult = event => {
           if (recognition !== current || reviewTasks[taskPos] !== taskAtStart ||
@@ -659,7 +709,7 @@
           }
         };
         current.onerror=e=>{$('#testFeedback').textContent=e.error==='not-allowed'?'请在手机设置中允许麦克风；也可以先跟读再继续。':'没听清，可以再试一次，或听发音后自己跟读。'};
-        current.onend=()=>{btn.classList.remove('listening');btn.textContent='🎙';$('#pronouncePrompt').textContent=pronunciationPassed?'已通过':'点击麦克风再试一次';if(recognition===current)recognition=null};
+        current.onend=()=>{btn.classList.remove('listening');btn.textContent='🎙';$('#pronouncePrompt').textContent=pronunciationPassed?'已通过':'点击麦克风再试一次';if(recognition===current)recognition=null;if(readingSession===current)readingSession=null};
         current.start()
       }catch{recognition=null;$('#testFeedback').textContent='无法启动麦克风。请听标准发音后跟读，再点“我已跟读，继续”。'}
     };
@@ -706,7 +756,7 @@
     function renderReviewTask(){const task=reviewTasks[taskPos];if(!task){finishReviewSession();return}const match=task.type==='match';$('#reviewIndex').textContent=`${taskPos+1} / ${reviewTasks.length}`;$('#progressBar').style.width=`${taskPos/reviewTasks.length*100}%`;$('#testFeedback').textContent='';$('#testNext').classList.remove('show');$('#testNext').textContent='继续下一题';$('#testNext').dataset.action='next';$('#quizSpeak').style.display=match||task.type==='listen'?'none':'';$('#pronunciationPane').classList.remove('show');$('#meaningChoices').style.display='none';$('#matchPane').classList.remove('show');meaningPassed=false;pronunciationPassed=false;
       if(match){$('#testStage').textContent='英中配对 · 先点英文，再点中文';$('#quizWord').textContent='连一连';$('#quizPhonetic').textContent='';matchedIds=new Set();matchLeft=null;matchRight=null;const english=shuffle([...task.group]),chinese=shuffle([...task.group]);$('#matchPane').innerHTML=`<div class="match-column">${english.map(w=>`<button class="match-option" data-match-left="${esc(w.id)}">${esc(w.word)}${ipaMarkup(w)}</button>`).join('')}</div><div class="match-column">${chinese.map(w=>`<button class="match-option" data-match-right="${esc(w.id)}">${esc(w.meaning)}</button>`).join('')}</div>`;$('#matchPane').classList.add('show');return}
       queue=[task.word];reviewPos=0;$('#quizWord').textContent=task.word.word;$('#quizPhonetic').innerHTML=task.type==='listen'?'':ipaMarkup(task.word);
-      if(task.type==='pronounce'){$('#testStage').textContent='读音考察 · 读出这个词';$('#pronunciationPane').classList.add('show');$('#heardText').textContent='';$('#pronouncePrompt').textContent='点击麦克风，读出上面的单词';$('#testFeedback').textContent='需要时点喇叭听发音。';return}
+      if(task.type==='pronounce'){$('#pronunciationPane').classList.add('show');chooseReading(readInContext);return}
       if(task.type==='listen'){$('#testStage').textContent='听音选词 · 点音波后选英文';$('#quizWord').innerHTML='<button class="listen-wave" id="listenWave" type="button" aria-label="点击播放单词发音"><i></i><i></i><i></i><i></i><i></i></button>';$('#listenWave').onclick=()=>{const wave=$('#listenWave');wave.classList.remove('playing');void wave.offsetWidth;wave.classList.add('playing');speak(task.word.word);setTimeout(()=>wave.isConnected&&wave.classList.remove('playing'),2400)};$('#meaningChoices').style.display='grid';const w=task.word,others=shuffle(words.filter(x=>x.id!==w.id)).slice(0,3).map(x=>x.word);$('#meaningChoices').innerHTML=shuffle([w.word,...others]).map(m=>`<button class="choice" data-meaning="${esc(m)}">${esc(m)}${ipaMarkup(words.find(item=>item.word===m)||{word:m})}</button>`).join('');$$('#meaningChoices .choice').forEach(b=>b.onclick=()=>gradeMeaning(b,w));return}
       $('#testStage').textContent='词义考察 · 选择正确翻译';$('#meaningChoices').style.display='grid';const w=task.word,alternatives=[...words.map(x=>x.meaning),...meaningBank].filter((m,i,a)=>m&&m!==w.meaning&&a.indexOf(m)===i),options=shuffle([w.meaning,...shuffle(alternatives).slice(0,3)]);$('#meaningChoices').innerHTML=options.map(m=>`<button class="choice" data-meaning="${esc(m)}">${esc(m)}</button>`).join('');$$('#meaningChoices .choice').forEach(b=>b.onclick=()=>gradeMeaning(b,w));
     }
@@ -903,8 +953,8 @@
     $('#sentenceForm').onsubmit=e=>{e.preventDefault();const english=$('#sentenceEnglish').value.trim(),chinese=$('#sentenceChinese').value.trim();if(!english||!chinese)return;if(editingSentenceId){Object.assign(sentences.find(s=>s.id===editingSentenceId),{english,chinese})}else sentences.unshift({id:crypto.randomUUID?.()||String(Date.now()),english,chinese,created:Date.now()});saveRecord(SENTENCE_KEY,JSON.stringify(sentences));editingSentenceId=null;e.target.reset();$('#saveSentence').textContent='收录句子';renderSentences();render();toast('句子已保存')};
     $('#sentenceList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.sentenceSpeak||b.dataset.sentenceEdit||b.dataset.sentenceDelete,s=sentences.find(x=>x.id===id);if(!s)return;if(b.dataset.sentenceSpeak){speak(s.english);return}if(b.dataset.sentenceEdit){editingSentenceId=id;$('#sentenceEnglish').value=s.english;$('#sentenceChinese').value=s.chinese;$('#saveSentence').textContent='保存修改';$('#sentenceEnglish').focus();return}if(!confirm('删除这句话？'))return;window.recordShiciDeletion?.('sentences',id);sentences=sentences.filter(x=>x.id!==id);saveRecord(SENTENCE_KEY,JSON.stringify(sentences));render();renderSentences()};
     const baseRenderReviewTask=renderReviewTask;
-    renderReviewTask=function(){clearCorrectBurst();const task=reviewTasks[taskPos];if(task?.type!=='sentence'){$('#quizWord').style.fontSize='';baseRenderReviewTask();return}$('#reviewIndex').textContent=`${taskPos+1} / ${reviewTasks.length}`;$('#progressBar').style.width=`${taskPos/reviewTasks.length*100}%`;$('#testStage').textContent='句子翻译 · 选出正确意思';$('#quizSpeak').style.display='';$('#quizWord').textContent=task.sentence.english;$('#quizWord').style.fontSize='clamp(24px,5vw,40px)';$('#quizPhonetic').textContent='';$('#pronunciationPane').classList.remove('show');$('#matchPane').classList.remove('show');$('#meaningChoices').style.display='grid';$('#testFeedback').textContent='';$('#testNext').classList.remove('show');const answer=task.sentence.chinese,alternatives=[...sentences.map(s=>s.chinese),...words.map(w=>w.meaning),...meaningBank].filter((x,i,a)=>x&&x!==answer&&a.indexOf(x)===i);$('#meaningChoices').innerHTML=shuffle([answer,...shuffle(alternatives).slice(0,3)]).map(x=>`<button class="choice" data-sentence-choice="${esc(x)}">${esc(x)}</button>`).join('');$$('[data-sentence-choice]').forEach(b=>b.onclick=()=>{const correct=b.dataset.sentenceChoice===answer;if(correct)celebrateCorrect();$$('[data-sentence-choice]').forEach(x=>{x.disabled=true;if(x.dataset.sentenceChoice===answer)x.classList.add('correct')});if(!correct)b.classList.add('wrong');$('#testFeedback').textContent=correct?'✓ 答对了！':'正确答案：'+answer;$('#testNext').classList.add('show')})};
-    const baseQuizSpeak=$('#quizSpeak').onclick;$('#quizSpeak').onclick=()=>{const task=reviewTasks[taskPos];if(task?.type==='sentence')speak(task.sentence.english);else baseQuizSpeak()};
+    renderReviewTask=function(){stopReading();clearCorrectBurst();const task=reviewTasks[taskPos];if(task?.type!=='sentence'){$('#quizWord').style.fontSize='';baseRenderReviewTask();return}$('#reviewIndex').textContent=`${taskPos+1} / ${reviewTasks.length}`;$('#progressBar').style.width=`${taskPos/reviewTasks.length*100}%`;$('#testStage').textContent='句子翻译 · 选出正确意思';$('#quizSpeak').style.display='';$('#quizWord').textContent=task.sentence.english;$('#quizWord').style.fontSize='clamp(24px,5vw,40px)';$('#quizPhonetic').textContent='';$('#pronunciationPane').classList.remove('show');$('#matchPane').classList.remove('show');$('#meaningChoices').style.display='grid';$('#testFeedback').textContent='';$('#testNext').classList.remove('show');const answer=task.sentence.chinese,alternatives=[...sentences.map(s=>s.chinese),...words.map(w=>w.meaning),...meaningBank].filter((x,i,a)=>x&&x!==answer&&a.indexOf(x)===i);$('#meaningChoices').innerHTML=shuffle([answer,...shuffle(alternatives).slice(0,3)]).map(x=>`<button class="choice" data-sentence-choice="${esc(x)}">${esc(x)}</button>`).join('');$$('[data-sentence-choice]').forEach(b=>b.onclick=()=>{const correct=b.dataset.sentenceChoice===answer;if(correct)celebrateCorrect();$$('[data-sentence-choice]').forEach(x=>{x.disabled=true;if(x.dataset.sentenceChoice===answer)x.classList.add('correct')});if(!correct)b.classList.add('wrong');$('#testFeedback').textContent=correct?'✓ 答对了！':'正确答案：'+answer;$('#testNext').classList.add('show')})};
+    const baseQuizSpeak=$('#quizSpeak').onclick;$('#quizSpeak').onclick=()=>{const task=reviewTasks[taskPos];if(task?.type==='sentence')speak(task.sentence.english);else if(task?.type==='pronounce'){stopReading();speak(readInContext?readingLine(task.word):task.word.word)}else baseQuizSpeak()};
     function syncDueSelection() {
       const boxes = [...$$('[data-due-id]')];
       const count = boxes.filter(box => box.checked).length;
