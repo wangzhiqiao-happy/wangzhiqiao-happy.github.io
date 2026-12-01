@@ -118,3 +118,12 @@ body{background:#fff}
 #reviewOverlay .choice:not(.correct):not(.wrong){background:#edf5fb;border-color:#c8ddea}
 #reviewOverlay .test-next{background:#d4ec52;color:#302a27}
 @media(max-height:620px){.practice-buddy{height:38px}}
+
+.correct-burst{position:fixed;left:50%;top:50%;width:68px;height:68px;transform:translate(-50%,-50%);z-index:18;pointer-events:none}
+.burst-check{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#d4f580;color:#25472f;box-shadow:0 3px 0 #90b955;animation:check-pop .72s both}
+.burst-check svg{width:46px;height:46px}
+.correct-burst i{position:absolute;top:50%;left:50%;width:7px;height:12px;border-radius:5px;animation:confetti-pop .65s ease-out both}
+.correct-burst i:nth-child(odd){width:9px;height:9px}
+@keyframes check-pop{0%{opacity:0;transform:scale(.45) rotate(-15deg)}25%{opacity:1;transform:scale(1.14) rotate(3deg)}42%,72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.94)}}
+@keyframes confetti-pop{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-24px) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-1 * var(--reach))) rotate(55deg)}}
+@media(prefers-reduced-motion:reduce){.correct-burst i{display:none}.burst-check{animation:none}}
