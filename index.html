@@ -108,6 +108,11 @@
       background: inherit;
       pointer-events: none;
     }
+    #flashDefinition .gloss-token{display:inline;border:0;padding:2px 0;background:none;color:inherit;font:inherit;text-decoration:underline dotted #ae9abf;text-underline-offset:4px;cursor:pointer}
+    #flashDefinition .gloss-token[aria-pressed=true]{background:#e8ddf7;color:#51367a;border-radius:4px}
+    #flashDefinition .gloss-detail:not([hidden]){display:grid;gap:6px;background:#f2edf7;padding:12px;border-radius:12px;margin:10px 0}
+    .gloss-detail button{justify-self:start;min-height:44px}
+    body:has(#flashOverlay.show) #captureCheck{z-index:30}
     .speech-modes{display:inline-flex;align-self:center;gap:4px;padding:4px;border-radius:18px;background:#eee7f4}
     .speech-modes button{min-height:44px;padding:6px 14px;border:0;border-radius:15px;background:transparent;color:#47385a}
     .speech-modes button[aria-pressed="true"]{background:white;color:#5d3b88;font-weight:700}
@@ -170,7 +175,7 @@
   <div class="overlay" id="dueOverlay"><section class="sheet due-sheet"><div class="sheet-head"><div><small class="due-kicker">TODAY'S FOCUS</small><h2>今日待打卡</h2></div><button class="close" data-close="dueOverlay" aria-label="关闭">✕</button></div><p class="due-intro">这些词到了该再见一面的时间。先听一遍，再选择今天想练的。</p><label><input type="checkbox" id="dueAll"> 全选今天的词</label><div id="dueList" class="due-list"></div><button class="btn due-start" id="dueStart" type="button">练习今天的词</button></section></div>
   <div class="overlay" id="collectionOverlay"><section class="sheet"><div class="sheet-head"><h2>全部收藏 <small id="collectionCount"></small></h2><button class="close" data-close="collectionOverlay" aria-label="关闭">✕</button></div><div id="collectionList" class="collection-list"></div></section></div>
 
-  <div class="overlay" id="flashOverlay"><section class="sheet flash-sheet"><div class="sheet-head"><b>翻卡记词</b><span id="flashIndex"></span><button class="close" data-close="flashOverlay" aria-label="结束翻卡">✕</button></div><progress id="flashProgress" max="1" value="0"></progress><article class="paper-card"><button id="flipWord" type="button" aria-expanded="false"><small>ENGLISH</small><strong id="flashWord"></strong><span id="flashIpa"></span><span id="flashMeaning"></span></button><section id="flashDefinition" hidden><b>英文释义</b><p></p><small></small> <a target="_blank" rel="noopener noreferrer">查剑桥英英词典 ↗</a></section><button class="speak" id="flashSpeak" aria-label="听单词发音">🔊</button></article><div class="flash-actions"><button id="flashAgain">↶ 再练</button><button id="flashKnow">认识 ✓</button></div></section></div>
+  <div class="overlay" id="flashOverlay"><section class="sheet flash-sheet"><div class="sheet-head"><b>翻卡记词</b><span id="flashIndex"></span><button class="close" data-close="flashOverlay" aria-label="结束翻卡">✕</button></div><progress id="flashProgress" max="1" value="0"></progress><article class="paper-card"><button id="flipWord" type="button" aria-expanded="false"><small>ENGLISH</small><strong id="flashWord"></strong><span id="flashIpa"></span><span id="flashMeaning"></span></button><section id="flashDefinition" hidden><b>英文释义</b> <small class="tap-hint">点词看中文</small><p></p><aside class="gloss-detail" hidden><strong></strong><span role="status"></span><button class="btn" type="button"></button></aside><small></small> <a target="_blank" rel="noopener noreferrer">查剑桥英英词典 ↗</a></section><button class="speak" id="flashSpeak" aria-label="听单词发音">🔊</button></article><div class="flash-actions"><button id="flashAgain">↶ 再练</button><button id="flashKnow">认识 ✓</button></div></section></div>
   <div class="overlay" id="reviewOverlay"><section class="review-sheet"><div class="sheet-head"><div><b>趣味练习</b> <small id="reviewIndex"></small></div><button class="close" data-close="reviewOverlay" aria-label="关闭">✕</button></div><div class="progress"><i id="progressBar"></i></div><svg class="practice-buddy" viewBox="0 0 320 92" aria-hidden="true" focusable="false">
 <path fill="#cbb8f1" d="M72 89c10-13 28-17 46-11 10-23 33-28 53-17 26-16 51-7 59 13 14-4 28 2 34 15Z"/>
 <path fill="#7960bb" d="M117 92c0-24 5-56 23-69 13-10 27-6 35-17 5-7 15-6 20 2l7 14c15 5 29 27 29 50v20Z"/>
@@ -181,7 +186,7 @@
 
   <div class="overlay" id="talkOverlay"><section class="sheet"><div class="sheet-head"><div><h2>🎙 情景对话</h2><small>大胆说，先流利再完美</small></div><button class="close" data-close="talkOverlay" aria-label="关闭">✕</button></div><div class="scene-picker" id="scenePicker"><p>选一个今天想练的真实场景：</p><div class="scene-grid" id="sceneGrid"></div></div><div class="talk-wrap" id="talkWrap"><div class="sheet-head"><button class="btn ghost" id="backScenes">← 换场景</button><b id="sceneTitle"></b><span id="turnCount"></span></div><div class="chat" id="chatLog"></div><div class="coach" id="coachTip">先听对方说，然后按住麦克风回答。</div><div class="hint-row"><span>不知道怎么说？</span><button class="hint-chip" id="showHint">给我一句提示</button><span id="hintText"></span></div><div class="talk-input"><button class="mic" id="micBtn" aria-label="开始语音输入">🎙</button><textarea id="talkAnswer" placeholder="点击麦克风说英语，也可以直接打字"></textarea><button class="btn send" id="sendTalk">发送</button></div></div></section></div>
   <div class="toast" id="toast"></div>
-  <script src="./word-support.js"></script>
+  <script src="./word-support.js?v=58"></script>
   <script src="./pronunciation.js"></script>
   <script src="./supabase-client.js"></script>
   <script src="./cloud-sync.js?v=44"></script>
@@ -631,7 +636,7 @@
         added.push({id:crypto.randomUUID(),word,meaning,phonetic:row.querySelector('.ipa').value.trim(),example:knownTranslations[word.toLowerCase()]?.example||'',created:now,due:now,level:0});
       }
       if(added.length){words.unshift(...added);added.forEach(w=>selectedDue.add(w.id));save()}
-      hide('captureCheck');hide('addOverlay');toast(added.length?'已收录 '+added.length+' 个词':'这些词已经在词库里了');
+      hide('captureCheck');hide('addOverlay');flashDefinition.refreshSaved();toast(added.length?'已收录 '+added.length+' 个词':'这些词已经在词库里了');
     };
     const bgKey='shici.practice.background.v1',bgCard=document.querySelector('article.practice-feature');
     let appliedBg=null,draftBg;
@@ -1006,7 +1011,11 @@
     $('#levelTabs').onclick=e=>{const key=e.target.closest('button')?.dataset.filter;if(key){$('#libraryFilter').value=key;applyLibraryFilter()}};
     const filterCards=applyLibraryFilter;applyLibraryFilter=()=>{filterCards();drawLevelTabs()};
     let flashPile=[],flashPos=0,flashRetried;
-    const flashDefinition=createFlashDefinition($('#flashDefinition'));
+    const flashDefinition=createFlashDefinition($('#flashDefinition'), {
+      find: key => words.find(entry => entry.word.trim().toLowerCase() === key),
+      translate: lookupWord,
+      collect: item => reviewCapture([item])
+    });
     function drawFlash(){
       flashDefinition.clear();
       const w=flashPile[flashPos];

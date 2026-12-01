@@ -81,15 +81,62 @@ const learnerGlosses={
   conceal:'To keep someone or something hidden from view or from discovery.',
   crosswalk:'A marked place where people can cross a road. In British English it is called a pedestrian crossing.'
 };
-function createFlashDefinition(panel){
-  const text=panel.querySelector('p'),source=panel.querySelector('small'),link=panel.querySelector('a');
+function createFlashDefinition(panel, library){
+  const text=panel.querySelector('p'),source=panel.querySelector('p ~ small'),link=panel.querySelector('a');
   const cache=new Map();let controller;
-  function clear(){controller?.abort();controller=null;panel.hidden=true}
+  const detail=panel.querySelector('.gloss-detail'), title=detail.querySelector('strong');
+  const status=detail.querySelector('span'), action=detail.querySelector('button');
+  const meanings=new Map();
+  let selection=0, active=null;
+  function refreshSaved(){
+    if(!active)return;
+    const saved=library.find(active);
+    if(saved){
+      status.textContent=saved.meaning;
+      action.textContent='已收录';action.disabled=true;
+    }
+  }
+  function renderGloss(gloss){
+    const fragment=document.createDocumentFragment();
+    for(const part of gloss.match(/[A-Za-z]+(?:[’'-][A-Za-z]+)*|[^A-Za-z]+/g)||[]){
+      if(!/^[A-Za-z]/.test(part)){fragment.append(part);continue}
+      const token=document.createElement('button');
+      token.type='button';token.className='gloss-token';token.textContent=part;
+      token.setAttribute('aria-pressed','false');fragment.append(token);
+    }
+    text.replaceChildren(fragment);
+  }
+  async function selectToken(token){
+    const ticket=++selection;
+    text.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+    token.setAttribute('aria-pressed','true');
+    const key=token.textContent.toLowerCase().replaceAll('’',"'");
+    active=key;detail.hidden=false;title.textContent=key;
+    action.onclick=null;action.disabled=true;action.textContent='收进拾词';
+    if(library.find(key)){refreshSaved();return}
+    status.textContent='正在查中文…';
+    try{
+      const item=meanings.get(key)||await library.translate(key);
+      meanings.set(key,item);
+      if(ticket!==selection)return;
+      status.textContent=item.meaning;action.disabled=false;
+      action.onclick=()=>library.find(key)?refreshSaved():library.collect({...item,word:key});
+    }catch{
+      if(ticket!==selection)return;
+      status.textContent='中文释义暂时没查到。';
+      action.disabled=false;action.textContent='重试';action.onclick=()=>selectToken(token);
+    }
+  }
+  text.onclick=event=>{
+    const token=event.target.closest('.gloss-token');
+    if(token)selectToken(token);
+  };
+  function clear(){controller?.abort();controller=null;selection++;active=null;detail.hidden=true;panel.hidden=true}
   async function show(word){
     clear();panel.hidden=false;
     const key=word.toLowerCase().trim();link.href='https://dictionary.cambridge.org/search/english/direct/?q='+encodeURIComponent(key);
-    if(Object.hasOwn(learnerGlosses,key)){text.textContent=learnerGlosses[key];source.textContent='拾词简明释义';return}
-    function display(value){text.textContent=value;source.textContent='来源：Free Dictionary API'}
+    if(Object.hasOwn(learnerGlosses,key)){renderGloss(learnerGlosses[key]);source.textContent='拾词简明释义';return}
+    function display(value){renderGloss(value);source.textContent='来源：Free Dictionary API'}
     if(cache.has(key)){display(cache.get(key));return}
     const job=new AbortController();controller=job;
     const timer=setTimeout(()=>job.abort(),6500);text.textContent='正在查英文释义…';source.textContent='';
@@ -104,5 +151,5 @@ function createFlashDefinition(panel){
     }catch{if(controller===job)text.textContent='暂未取得英文释义，可以点下方查词。'}
     finally{clearTimeout(timer)}
   }
-  return {clear,show};
+  return {clear,show,refreshSaved};
 }
