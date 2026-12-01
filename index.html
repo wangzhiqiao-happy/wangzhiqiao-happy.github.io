@@ -400,7 +400,7 @@
     function finishTalk(){markStudy();meta.speakingSessions=(meta.speakingSessions||0)+1;save();const score=Math.min(98,68+talkScore*7);$('#chatLog').innerHTML+=`<div class="talk-finish"><div class="score-ring">${score}</div><h3>完成一次真实对话！</h3><p>你已经连续说了 ${talkScene.steps.length} 轮。口语进步的关键不是零错误，而是愿意接着说下去。</p><button class="btn" id="againTalk">再练一次</button></div>`;$('#coachTip').textContent='今天的口语训练已记录。明天换个场景，会越来越自然。';$('#hintText').textContent='';$('#talkAnswer').value='';$('#againTalk').onclick=()=>startScene(Object.keys(scenes).find(k=>scenes[k]===talkScene));$('#chatLog').scrollTop=$('#chatLog').scrollHeight}
     function sendTalk(){const answer=$('#talkAnswer').value.trim();if(!answer){toast('先说一句，或者输入一句英语');return}const step=talkScene.steps[talkTurn],lower=answer.toLowerCase(),hit=step.keywords.some(k=>lower.includes(k)),count=answer.split(/\s+/).length;talkScore+=hit?2:count>=4?1:0;addBubble(answer,'mine','我的回答');$('#talkAnswer').value='';$('#hintText').textContent='';$('#coachTip').textContent=hit?'表达很清楚！关键词用得自然，继续保持。':count>=4?'很好，你用完整句子表达出来了。下一轮可以尝试加入 because 或一个细节。':'说出来就是进步！下次试着把回答扩展成一个完整句子。';if(talkTurn===talkScene.steps.length-1){setTimeout(finishTalk,450)}else{talkTurn++;setTimeout(showPartner,650)}}
     $('#openTalk').onclick=()=>{resetTalkPicker();show('talkOverlay')};$('#backScenes').onclick=resetTalkPicker;$$('[data-scene]').forEach(b=>b.onclick=()=>startScene(b.dataset.scene));$('#sendTalk').onclick=sendTalk;$('#talkAnswer').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendTalk()}});$('#showHint').onclick=()=>{$('#hintText').textContent=talkScene?talkScene.steps[talkTurn].hint:'';if(talkScene)speak(talkScene.steps[talkTurn].hint)};
-    $('#micBtn').onclick=()=>{const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){toast('这个浏览器暂不支持语音识别，可以直接输入英语回答');return}if(recognition){recognition.stop();return}recognition=new SpeechRecognition();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;const btn=$('#micBtn');btn.classList.add('listening');btn.textContent='■';$('#coachTip').textContent='正在听你说英语…';recognition.onresult=e=>{$('#talkAnswer').value=Array.from(e.results).map(r=>r[0].transcript).join('')};recognition.onerror=()=>toast('没有听清，再试一次或直接输入');recognition.onend=()=>{btn.classList.remove('listening');btn.textContent='🎙';recognition=null;$('#coachTip').textContent=$('#talkAnswer').value?'听到了！确认一下文字，然后点击发送。':'准备好了就再试一次。'};recognition.start()};
+    $('#micBtn').onclick=()=>{const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){toast('这个浏览器暂不支持语音识别，可以直接输入英语回答');return}if(recognition){recognition.stop();return}recognition=new SpeechRecognition();recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;const btn=$('#micBtn');btn.classList.add('listening');btn.textContent='■';$('#coachTip').textContent='正在听你说英语…';recognition.onresult=e=>{$('#talkAnswer').value=speechText(e.results)};recognition.onerror=()=>toast('没有听清，再试一次或直接输入');recognition.onend=()=>{btn.classList.remove('listening');btn.textContent='🎙';recognition=null;$('#coachTip').textContent=$('#talkAnswer').value?'听到了！确认一下文字，然后点击发送。':'准备好了就再试一次。'};recognition.start()};
     const miniDict={curious:['/ˈkjʊəriəs/','好奇的；求知欲强的',"I'm curious about how it works."],achieve:['/əˈtʃiːv/','实现；达到',"Small steps help us achieve big goals."],improve:['/ɪmˈpruːv/','改善；提高',"I want to improve my English every day."],instead:['/ɪnˈsted/','代替；反而',"Let's walk instead of taking a taxi."],realize:['/ˈriːəlaɪz/','意识到；实现',"I realized I had seen the word before."],ordinary:['/ˈɔːrdəneri/','普通的；平常的',"It looked like an ordinary day."]};
     const meaningBank=['迅速的；快速的','安静的；平静的','决定；选择','旅行；旅程','必要的；必需的','改善；提高','普通的；平常的','代替；反而','意识到；明白','机会；可能性','支持；帮助','困难的；艰难的'];
     const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -408,9 +408,17 @@
     function showMeaningTest(){const w=queue[reviewPos];meaningPassed=false;pronunciationPassed=false;$('#reviewIndex').textContent=`${reviewPos+1} / ${queue.length}`;$('#progressBar').style.width=`${reviewPos/queue.length*100}%`;$('#testStage').textContent='第 1 关 · 选择正确翻译';$('#quizWord').textContent=w.word;$('#quizPhonetic').innerHTML=ipaMarkup(w);$('#pronunciationPane').classList.remove('show');$('#meaningChoices').style.display='grid';$('#testFeedback').textContent='';$('#testNext').classList.remove('show');$('#testNext').dataset.action='pronounce';$('#testNext').textContent='进入发音测试';const alternatives=[...words.map(x=>x.meaning),...meaningBank].filter((m,i,a)=>m&&m!==w.meaning&&a.indexOf(m)===i);const options=shuffle([w.meaning,...shuffle(alternatives).slice(0,3)]);$('#meaningChoices').innerHTML=options.map(m=>`<button class="choice" data-meaning="${esc(m)}">${esc(m)}</button>`).join('');$$('#meaningChoices .choice').forEach(btn=>btn.onclick=()=>gradeMeaning(btn,w))}
     function gradeMeaning(btn,w){const chosen=btn.dataset.meaning;meaningPassed=chosen===w.meaning;$$('#meaningChoices .choice').forEach(b=>{b.disabled=true;if(b.dataset.meaning===w.meaning)b.classList.add('correct')});if(!meaningPassed)btn.classList.add('wrong');$('#testFeedback').textContent=meaningPassed?'✓ 翻译正确！':'正确翻译：'+w.meaning;$('#testNext').classList.add('show')}
     function beginPronunciation(){const w=queue[reviewPos];$('#testStage').textContent='第 2 关 · 发音测试';$('#meaningChoices').style.display='none';$('#pronunciationPane').classList.add('show');$('#quizPhonetic').innerHTML=ipaMarkup(w);$('#testFeedback').textContent='先自己读；需要时可点喇叭听标准发音。';$('#heardText').textContent='';$('#pronouncePrompt').textContent='点击麦克风，读出上面的单词';$('#testNext').classList.remove('show');speak(w.word)}
-    const normalizeSpeech=s=>(s||'').toLowerCase().replace(/[^a-z\s'-]/g,'').trim();
-    function editDistance(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
-    function checkPronunciation(transcript){const target=normalizeSpeech(queue[reviewPos].word),heard=normalizeSpeech(transcript),tokens=heard.split(/\s+/);return heard===target||tokens.includes(target)||(target.length>=5&&editDistance(heard,target)<=1)}
+    function speechText(results) {
+      return Array.from(results, row => row[0].transcript.trim()).filter(Boolean).join(' ');
+    }
+    function checkPronunciation(transcript) {
+      const normalize = value => value.toLowerCase().replace(/[’‘']/g,'')
+        .replace(/[^a-z]+/g,' ').trim();
+      const heard = normalize(transcript), target = normalize(queue[reviewPos].word);
+      if (!target || !heard) return false;
+      return (' '+heard+' ').includes(' '+target+' ') ||
+        heard.replaceAll(' ','') === target.replaceAll(' ','');
+    }
     function startPronunciationCheck(){const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){$('#testFeedback').textContent='这台浏览器暂不支持语音识别，请点喇叭跟读后暂时跳过。';return}if(recognition){recognition.stop();return}recognition=new SpeechRecognition();recognition.lang='en-US';recognition.interimResults=false;recognition.continuous=false;const btn=$('#pronounceMic');btn.classList.add('listening');btn.textContent='■';$('#pronouncePrompt').textContent='正在听…';$('#heardText').textContent='';recognition.onresult=e=>{const heard=e.results[0][0].transcript;pronunciationPassed=checkPronunciation(heard);$('#heardText').textContent=`系统听到：${heard}`;$('#testFeedback').textContent=pronunciationPassed?'✓ 发音通过！系统正确听出了这个词。':'还没有听成目标单词，再试一次。';if(pronunciationPassed){$('#testNext').dataset.action='next';$('#testNext').textContent='继续下一题';$('#testNext').classList.add('show')}};recognition.onerror=()=>{$('#testFeedback').textContent='没有听清，请靠近麦克风再读一次。'};recognition.onend=()=>{btn.classList.remove('listening');btn.textContent='🎙';$('#pronouncePrompt').textContent=pronunciationPassed?'已通过':'点击麦克风再试一次';recognition=null};recognition.start()}
     function completeTestWord(){const w=queue[reviewPos],now=Date.now(),score=(meaningPassed?1:0)+(pronunciationPassed?1:0);if(score===2){w.level=Math.min((w.level||0)+1,5);w.due=now+[0,1,3,7,14,30][w.level]*86400000;w.pronunciationPasses=(w.pronunciationPasses||0)+1}else if(score===1){w.level=Math.max(1,w.level||0);w.due=now+86400000}else{w.level=0;w.due=now+10*60*1000}if(reviewPos<queue.length-1){reviewPos++;showMeaningTest()}else{markStudy();const today=new Date().toDateString();if(meta.lastPractice!==today){const yesterday=new Date(Date.now()-86400000).toDateString();meta.streak=meta.lastPractice===yesterday?(meta.streak||0)+1:1;meta.lastPractice=today}save();hide('reviewOverlay');toast('今日词义与发音测试完成！')}}
     $('#startReview').onclick=startReview;$('#quizSpeak').onclick=()=>speak(queue[reviewPos].word);$('#pronounceMic').onclick=startPronunciationCheck;$('#skipPronounce').onclick=completeTestWord;$('#testNext').onclick=()=>$('#testNext').dataset.action==='pronounce'?beginPronunciation():completeTestWord();
@@ -621,7 +629,35 @@
       if(recognition){recognition.stop();return}
       try{const current=new SpeechRecognition();recognition=current;current.lang='en-US';current.interimResults=true;current.continuous=false;current.maxAlternatives=5;
         const btn=$('#pronounceMic');btn.classList.add('listening');btn.textContent='■';$('#pronouncePrompt').textContent='正在听，请读出单词…';$('#heardText').textContent='';$('#testFeedback').textContent='';
-        current.onresult=e=>{const r=e.results[e.results.length-1],heard=r[0].transcript;$('#heardText').textContent=`系统听到：${heard}`;if([...r].some(x=>checkPronunciation(x.transcript))){if(!pronunciationPassed && reviewTasks[taskPos]?.type==='pronounce')celebrateCorrect();pronunciationPassed=true;$('#testFeedback').textContent='✓ 听到了，发音通过！';$('#testNext').textContent='继续下一题';$('#testNext').classList.add('show')}else if(r.isFinal){$('#testFeedback').textContent='这次没识别成目标单词，可以再试一次，或听发音后自己跟读。'}};
+        const taskAtStart = reviewTasks[taskPos];
+        current.onresult = event => {
+          if (recognition !== current || reviewTasks[taskPos] !== taskAtStart ||
+              !$('#reviewOverlay').classList.contains('show')) return;
+          const rows = Array.from(event.results);
+          const heard = speechText(rows);
+          $('#heardText').textContent = '系统听到：' + heard;
+          if (!rows.length || rows.some(row => !row.isFinal) || pronunciationPassed) return;
+          const parts = rows.map(row => row[0].transcript.trim());
+          const candidates = [heard];
+          rows.forEach((row, index) => {
+            for (const alternative of Array.from(row).slice(1)) {
+              const variant = parts.slice();
+              variant[index] = alternative.transcript.trim();
+              candidates.push(variant.join(' '));
+            }
+          });
+          const match = candidates.find(checkPronunciation);
+          if (match) {
+            $('#heardText').textContent = '系统听到：' + match;
+            pronunciationPassed = true;
+            celebrateCorrect();
+            $('#testFeedback').textContent = '✓ 听到了这个表达！';
+            $('#testNext').textContent = '继续下一题';
+            $('#testNext').classList.add('show');
+          } else {
+            $('#testFeedback').textContent = '这次听写和目标词不一致，可以再读一次。';
+          }
+        };
         current.onerror=e=>{$('#testFeedback').textContent=e.error==='not-allowed'?'请在手机设置中允许麦克风；也可以先跟读再继续。':'没听清，可以再试一次，或听发音后自己跟读。'};
         current.onend=()=>{btn.classList.remove('listening');btn.textContent='🎙';$('#pronouncePrompt').textContent=pronunciationPassed?'已通过':'点击麦克风再试一次';if(recognition===current)recognition=null};
         current.start()
