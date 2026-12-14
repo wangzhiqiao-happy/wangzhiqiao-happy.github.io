@@ -14,13 +14,16 @@ function createWordSpeaker(recordings,notify){
     stop();
     const word=text.trim(),id=generation;
     if(!word)return;
-    const file=recordings[word]||recordings[word.toLowerCase()];
-    const methods=file?['recording','system']:['system','online'];
+    // Start media playback during the tap. Safari can reject play() after an async fallback.
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+    const file=Object.hasOwn(recordings,word)?recordings[word]:
+      (Object.hasOwn(recordings,word.toLowerCase())?recordings[word.toLowerCase()]:'');
+    const methods=file?['recording','online','system']:['online','system'];
     function next(){
       if(id!==generation)return;
       clearTimeout(timer);
       const method=methods.shift();
-      if(!method){notify('发音未能播放，请检查媒体音量后再点一次。');return}
+      if(!method){notify('暂时无法播放发音，请检查网络和媒体音量后再点一下。');return}
       let active=true;
       function failed(){
         if(!active||id!==generation)return;
